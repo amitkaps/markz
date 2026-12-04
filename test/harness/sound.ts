@@ -39,7 +39,11 @@ export function expectSound(markdown: string): void {
   for (const h of headings(doc)) expect(typeof h.label).toBe("string");
 
   let nodes = 0;
-  walk(doc, { enter: () => void nodes++ });
+  walk(doc, {
+    enter: () => {
+      nodes++;
+    },
+  });
   expect(nodes).toBe(doc.size);
   expect(typeof textContent(doc)).toBe("string");
 
