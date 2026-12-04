@@ -49,8 +49,12 @@ describe("walk", () => {
     let depth = 0;
     let deepest = 0;
     walk(doc, {
-      enter: () => void (deepest = Math.max(deepest, ++depth)),
-      exit: () => void depth--,
+      enter: () => {
+        deepest = Math.max(deepest, ++depth);
+      },
+      exit: () => {
+        depth--;
+      },
     });
     expect(deepest).toBeGreaterThan(20000);
     expect(depth).toBe(0);
