@@ -74,6 +74,9 @@ export function textContent(doc: Document, node: NodeId = doc.root): string {
             break;
           case "image":
             return false;
+          // Any other node has no text of its own, only what its children add.
+          default:
+            break;
         }
         return true;
       },

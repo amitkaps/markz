@@ -330,7 +330,7 @@ function yamlSuite(dir: string, dropped: string[]): Vendored[] {
       }
       let shape = "error";
       try {
-        const value = YAML.parse(text, { logLevel: "error" });
+        const value: unknown = YAML.parse(text, { logLevel: "error" });
         shape =
           value === null || typeof value !== "object"
             ? "scalar"
