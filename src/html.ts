@@ -217,6 +217,9 @@ function close(doc: Document, node: NodeId, state: State): void {
       out = `</${tag(name, inline)}>` + (inline ? "" : "\n");
       break;
     }
+    // Any other node is written whole as it opens, so it has nothing to close.
+    default:
+      break;
   }
   state.out += out;
 }

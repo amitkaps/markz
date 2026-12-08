@@ -193,7 +193,10 @@ describe("metadata oracle", () => {
     (e) => {
       const oracle = metadataOracle(e.markdown.slice(4, -4));
       if (e.html === "error") expect(oracle).toHaveProperty("error");
-      else expect(oracle).toEqual({ value: JSON.parse(e.html) });
+      else {
+        const value: unknown = JSON.parse(e.html);
+        expect(oracle).toEqual({ value });
+      }
     },
   );
 });
