@@ -150,7 +150,7 @@ export default defineConfig({
       report: { command: "pnpm quality", dependsOn: ["tested", "site"] },
       all: {
         command: "true",
-        dependsOn: ["check", "tested", "linear", "built", "size", "site", "report"],
+        dependsOn: ["checked", "tested", "linear", "built", "size", "site", "report"],
         cache: false,
       },
       tested: {
@@ -158,6 +158,10 @@ export default defineConfig({
         cache: { input: [{ auto: true }, "!.prose/**", "!dist/**"] },
       },
       built: { command: "pnpm run build", cache: { input: [{ auto: true }, "!.prose/**"] } },
+      checked: {
+        command: "pnpm run check",
+        cache: { input: [{ auto: true }, "!.prose/**", "!dist/**"], env: ["CRAFTZ_PACKED"] },
+      },
     },
   },
 });
