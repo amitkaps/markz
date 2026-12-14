@@ -93,7 +93,7 @@ function indented(source: string, from: number, end: number): { text: string; en
 }
 
 /** A value, kept with a message or not; or the message when it is rejected. */
-type Parsed<T> = { value: T; warn?: string } | string;
+type Parsed<T> = { value: T; warn?: string | undefined } | string;
 
 function parseValue(text: string): Parsed<MetadataScalar | MetadataScalar[]> {
   if (!text.startsWith("[")) return parseScalar(text);
