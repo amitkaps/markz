@@ -97,9 +97,11 @@ export function grammarBuilt(options: Options, start = "document"): fc.Arbitrary
           // Inside a construct left out, never reached; it keeps its options.
           const options = kept.length ? kept : expr.options;
           if (options.length === 1) return build(options[0]!, at);
-          const limit = recurses(expr, at)
-            ? { maxDepth: depth, depthIdentifier: CYCLE.get(at) }
-            : {};
+          const cycle = CYCLE.get(at);
+          const limit =
+            recurses(expr, at) && cycle !== undefined
+              ? { maxDepth: depth, depthIdentifier: cycle }
+              : {};
           return fc.oneof(
             limit,
             ...options.map((o) => build(o, at).map((b) => join([b], [choice(at, o)]))),
@@ -110,13 +112,16 @@ export function grammarBuilt(options: Options, start = "document"): fc.Arbitrary
             return fc.constant(plain(""));
           }
           const item = build(expr.item, at);
+          const cycle = CYCLE.get(at);
           const parts =
             expr.op === "?"
               ? fc.option(item, { nil: null }).map((b) => (b ? [b] : []))
               : fc.array(item, {
                   minLength: expr.op === "+" ? 1 : 0,
                   maxLength: repeats,
-                  ...(recurses(expr.item, at) && { depthIdentifier: CYCLE.get(at) }),
+                  ...(recurses(expr.item, at) && cycle !== undefined
+                    ? { depthIdentifier: cycle }
+                    : {}),
                 });
           return parts.map((p) => join(p, [choice(at, expr, p.length > 0)]));
         }

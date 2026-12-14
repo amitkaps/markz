@@ -69,18 +69,18 @@ interface Item {
   end: number;
   /** The text this item renders as while it is text: decoded for text, raw for openers. */
   value: string;
-  node?: NodeType;
-  data?: unknown;
-  attributes?: Attributes;
-  first?: Item | null;
+  node: NodeType | undefined;
+  data: unknown;
+  attributes: Attributes | undefined;
+  first: Item | null;
   /** A delimiter run's kind (`_1`, `*2`, …) or a bracket (`[`, `![`). */
-  opener?: string;
+  opener: string | undefined;
   /** Creation order, which is also source order. */
   order: number;
   /** A bracket that can no longer make a link, because a link already closed inside it. */
-  inactive?: boolean;
+  inactive: boolean;
   /** A bracket's position in the joined text. */
-  at?: number;
+  at: number;
 }
 
 interface List {
@@ -752,7 +752,7 @@ class InlinePass {
   referenceLink(bracket: Item, t: number, to: number): void {
     const { text } = this;
     // `![^1]` is a `!` before a footnote in GFM, not an image.
-    const at = bracket.at! + bracket.opener!.length - 1;
+    const at = bracket.at + bracket.opener!.length - 1;
     // A `[^1]:` anywhere but the paragraph's start (already reported) is a definition too: GFM
     // lets one interrupt a paragraph, or sit inside another.
     const definition = text[t + 1] === ":";
@@ -885,10 +885,7 @@ class InlinePass {
     let parsed: Attributes | null;
     if (src[at + 1] === "@") {
       const head = parseElement(src, at, lineEnd, memo);
-      if (
-        head?.slash &&
-        this.ownLine(this.brackets.at(-1)!.at!, brace + head.attributes.end - at)
-      ) {
+      if (head?.slash && this.ownLine(this.brackets.at(-1)!.at, brace + head.attributes.end - at)) {
         // A leaf's line of its own: the block pass made it, or reported its name.
         return -1;
       }
@@ -909,7 +906,7 @@ class InlinePass {
     const closer = this.textItem(this.at(t), this.to(t + 1), "]");
     this.add(list, closer);
     if (name !== null && !element(name, true)) {
-      this.report("element-name", bracket.at!, e, ...notElement(name, true));
+      this.report("element-name", bracket.at, e, ...notElement(name, true));
       this.literal(list, bracket, e);
       return e;
     }
@@ -937,7 +934,7 @@ class InlinePass {
     else list.first = mark;
     bracket.prev = mark;
     bracket.start++;
-    bracket.at!++;
+    bracket.at++;
     bracket.opener = "[";
     bracket.value = "[";
     return bracket;

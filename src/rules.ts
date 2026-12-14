@@ -283,16 +283,16 @@ export function printOne(sets: Rules[], id: string): string | undefined {
 export interface Finding {
   tool: string;
   level: Level;
-  file?: string;
+  file?: string | undefined;
   /** 1-based, as editors count. */
-  line?: number;
+  line?: number | undefined;
   /** 1-based, as editors count. */
-  column?: number;
-  code?: string;
+  column?: number | undefined;
+  code?: string | undefined;
   message: string;
-  instead?: string;
+  instead?: string | undefined;
   /** Why the repository holds the rule, which turns a failing warning into a passing one. */
-  held?: string;
+  held?: string | undefined;
 }
 
 /** One finding as a line:
