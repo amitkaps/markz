@@ -47,7 +47,7 @@
     "quality": "node test/quality/quality.ts",
     "site": "prose build",
     "prose": "prose",
-    "verify": "vp run --log grouped all",
+    "verify": "vp run --no-bail --log grouped all",
     "ship": "craftz deploy .prose",
     "pr": "craftz pr",
     "gone": "craftz gone",
@@ -55,7 +55,7 @@
     "outline": "prose outline"
   },
   "devDependencies": {
-    "@amitkaps/craftz": "0.42.0",
+    "@amitkaps/craftz": "0.43.0",
     "@amitkaps/prose": "0.16.0",
     "@types/node": "26.6.12",
     "fast-check": "^4.11.0",
@@ -68,7 +68,7 @@
     "micromark-extension-math": "^3.1.0",
     "prettier": "^3.10.3",
     "publint": "0.3.25",
-    "vite-plus": "1.10.0",
+    "vite-plus": "1.11.0",
     "yaml": "^2.9.1"
   },
   "devEngines": {
