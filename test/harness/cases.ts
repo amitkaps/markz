@@ -15,7 +15,7 @@
  * where an unclosed construct ends. Those are written by hand, as dialect examples filed with
  * their category.
  */
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { parse, textContent, type Document, type NodeId, type NodeType } from "../../src/index";
 import { productions, recognizer, type Expr } from "./ebnf";
 import { CONSTRUCTS, DOCUMENT, PRODUCTIONS } from "./grammar";
@@ -539,14 +539,14 @@ function literals(id: string): string[] {
  */
 const DRAWS = 2000;
 
-export function valid(
+export async function valid(
   id: string,
   count: number,
   seed: number,
-): { cases: string[]; missed: string[] } {
+): Promise<{ cases: string[]; missed: string[] }> {
   const want = new Set(choices(id));
   const cases: string[] = [];
-  const drawn = fc.sample(grammarBuilt({ alphabet: "ab", depth: 1, repeats: 1 }, id), {
+  const drawn = await fc.sample(grammarBuilt({ alphabet: "ab", depth: 1, repeats: 1 }, id), {
     numRuns: Math.max(count, DRAWS),
     seed,
   });
@@ -613,8 +613,8 @@ export const FOUND: Record<string, string[]> = {
 const cr = (s: string) => s.includes("\r");
 const seen = (s: string) => s.replace(/\r/g, "");
 
-export function edges(id: string, runs: number, seed: number): Reached {
-  const { cases, missed } = valid(id, runs, seed);
+export async function edges(id: string, runs: number, seed: number): Promise<Reached> {
+  const { cases, missed } = await valid(id, runs, seed);
   const reached: Reached = {
     valid: 0,
     boundary: 0,

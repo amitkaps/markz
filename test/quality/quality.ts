@@ -184,7 +184,7 @@ const json = (value: unknown) => JSON.stringify(value).replace(/</g, "\\u003c");
 
 export async function page(): Promise<string> {
   const rows = conformance();
-  const edges = constructEdges();
+  const edges = await constructEdges();
   const q = await quality();
   const css = readFileSync(join(import.meta.dirname, "style.css"), "utf8");
   const built = new Date().toUTCString();

@@ -124,14 +124,16 @@ export function conformance(): Row[] {
   });
 }
 
-export function constructEdges(): Record<string, Edges> {
+export async function constructEdges(): Promise<Record<string, Edges>> {
   const { runs, seed } = search(8);
   const kept = keptEdges(runs, seed);
   return Object.fromEntries(
-    CONSTRUCTS.map(({ id }) => {
-      const { unsettled, missed: _, ...reached } = kept?.[id] ?? edges(id, runs, seed);
-      return [id, { ...reached, unsettled: unsettled.length, none: EDGES[id] ?? {} }];
-    }),
+    await Promise.all(
+      CONSTRUCTS.map(async ({ id }): Promise<[string, Edges]> => {
+        const { unsettled, missed: _, ...reached } = kept?.[id] ?? (await edges(id, runs, seed));
+        return [id, { ...reached, unsettled: unsettled.length, none: EDGES[id] ?? {} }];
+      }),
+    ),
   );
 }
 

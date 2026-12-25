@@ -22,7 +22,7 @@
  *
  * The search is `harness/generate.ts`'s: a fixed seed, and `SEARCH` and `SEED` to go further.
  */
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, it } from "vite-plus/test";
 import { html, parse } from "../src/index";
 import { examples, unwarned } from "./harness/examples";
@@ -42,18 +42,18 @@ describe("sound", () => {
 
   it(
     "on mutated examples",
-    () => {
+    async () => {
       const documents = examples.map((e) => e.markdown).filter((m) => m.length < 400);
-      fc.assert(fc.property(mutated(documents), expectSound), settings);
+      await fc.assert(fc.property(mutated(documents), expectSound), settings);
     },
     timeout,
   );
 
   it(
     "on documents from the grammar",
-    () => {
+    async () => {
       const alphabet = "ab 1-*_`$:{}[]()<>!|\\&#.\"'";
-      fc.assert(fc.property(grammarDocument({ alphabet }), expectSound), settings);
+      await fc.assert(fc.property(grammarDocument({ alphabet }), expectSound), settings);
     },
     timeout,
   );
@@ -62,9 +62,9 @@ describe("sound", () => {
 describe("the oracle", () => {
   it(
     "agrees on CommonMark and GFM documents from the grammar",
-    () => {
+    async () => {
       const shared = grammarDocument({ origins: ["CommonMark", "GFM"], alphabet: "ab 1" });
-      fc.assert(
+      await fc.assert(
         fc.property(shared, (markdown) => {
           // `\ ` is markz's non-breaking space, from djot, and a `\` before a line's trailing
           // spaces or tabs is a hard break, both of which the escape and line-break grammar list.
