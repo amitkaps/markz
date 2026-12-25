@@ -63,8 +63,8 @@ describe.each(CONSTRUCTS.map((c) => c.id))("%s", (id) => {
 
   it(
     "is read as the grammar reads it at its edges, or a side rule says why not",
-    () => {
-      const reached = edges(id, runs, seed);
+    async () => {
+      const reached = await edges(id, runs, seed);
       reachedBy[id] = reached;
       // The shortest cases show a cause most plainly, and the search settings replay them.
       const shortest = [...reached.unsettled].sort((a, b) => a.length - b.length).slice(0, 10);

@@ -12,7 +12,7 @@
  * document is often read as something other than what built it. That is the point: whatever it
  * becomes, it must be sound, and where it is CommonMark or GFM, it must match the oracle.
  */
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { references, type Expr } from "./ebnf";
 import { construct, PRODUCTIONS, reachable, type Origin } from "./grammar";
 
