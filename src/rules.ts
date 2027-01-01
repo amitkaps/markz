@@ -26,6 +26,13 @@
  * A tool's rules come after those of the packages it builds on, so pagez prints markz's rules
  * with its own. `rules <id>` searches every set, so an id is unique across what composes, and
  * `compose` fails on one stated twice.
+ *
+ * # Loading
+ *
+ * Every tool imports this module to print a finding, and few runs print a rule. So markz's own
+ * rules and commands are read from the doc when something first asks for them, and only once.
+ * Nothing runs when the module loads, so a bundle that prints only findings leaves out the doc and
+ * the parser.
  */
 import { headings, ids, parse, walk, WARNINGS } from "./index";
 import { usage } from "./terminal";
@@ -205,26 +212,37 @@ export function compose(...sets: Rules[]): Rules[] {
 
 const SITE = "https://markz.amitkaps.com/docs/";
 
+let ownRules: Rule[] | undefined;
+let ownCodes: Code[] | undefined;
+let ownCommands: Rule[] | undefined;
+
 /** markz's own rules, from its usage doc, and its codes, each a warning. */
 export const markz: Rules = {
   tool: "markz",
-  rules: readRules(usageDoc, `${SITE}usage.md`, "for-agents"),
-  codes: Object.entries(WARNINGS).map(([code, { message, instead }]) => ({
-    code,
-    level: "warning",
-    message,
-    instead,
-    url: `${SITE}syntax.md#${code}`,
-  })),
+  get rules() {
+    return (ownRules ??= readRules(usageDoc, `${SITE}usage.md`, "for-agents"));
+  },
+  get codes() {
+    return (ownCodes ??= Object.entries(WARNINGS).map(([code, { message, instead }]) => ({
+      code,
+      level: "warning",
+      message,
+      instead,
+      url: `${SITE}syntax.md#${code}`,
+    })));
+  },
 };
 
 /** markz's own commands, from its usage doc. */
-export const commands: Commands = readCommands(
-  "markz",
-  usageDoc,
-  `${SITE}usage.md`,
-  "on-the-command-line",
-);
+export const commands: Commands = {
+  tool: "markz",
+  source: usageDoc,
+  url: `${SITE}usage.md`,
+  get commands() {
+    const read = () => readCommands("markz", this.source, this.url, "on-the-command-line");
+    return (ownCommands ??= read().commands);
+  },
+};
 
 /** The codes in any set that a rule links to, in the order it links them. */
 export function codesOf(sets: Rules[], rule: Rule): Code[] {

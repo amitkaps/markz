@@ -8,8 +8,13 @@
  *
  * markz's commands are read the same way, from under their own heading, so none is read as a
  * rule. The commands cli.ts runs have to be the ones usage states, both ways.
+ *
+ * A tool that only prints findings pays for nothing else. So a bundle that imports `finding` alone
+ * holds neither the usage doc nor the parser, which fails if either is read when the module loads.
  */
 import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { build, type Rolldown } from "vite-plus";
 import { describe, expect, it } from "vite-plus/test";
 import { WARNINGS } from "./index";
 import {
@@ -211,5 +216,48 @@ describe("finding", () => {
     expect(finding({ tool: "markz", level: "error", message: "no command" })).toBe(
       "markz: error: no command",
     );
+  });
+});
+
+// What a tool ships when it imports `names` from the rules subpath.
+async function bundled(names: string): Promise<string> {
+  // A module that exists only here, beside rules.ts, since Vite makes an entry a full path.
+  const entry = join(import.meta.dirname, "only-these-names.js");
+  const result = await build({
+    configFile: false,
+    logLevel: "silent",
+    plugins: [
+      {
+        name: "entry",
+        resolveId: (id) => (id === entry ? entry : null),
+        load: (id) => (id === entry ? `export { ${names} } from "./rules.ts";` : null),
+      },
+    ],
+    build: {
+      write: false,
+      minify: false,
+      rolldownOptions: { external: [/^node:/] },
+      lib: { entry, formats: ["es"], fileName: "entry" },
+    },
+  });
+  const output = (Array.isArray(result) ? result[0] : result) as Rolldown.RolldownOutput;
+  return output.output[0].code;
+}
+
+describe("a bundle of the rules subpath", () => {
+  const DOC = "[`emphasis-underscore`]";
+  const PARSER = "duplicate-id";
+
+  it("holds neither the usage doc nor the parser for a tool that only prints findings", async () => {
+    const code = await bundled("finding");
+    expect(code).toContain("; write ");
+    expect(code).not.toContain(DOC);
+    expect(code).not.toContain(PARSER);
+  });
+
+  it("holds both for a tool that prints markz's rules", async () => {
+    const code = await bundled("markz");
+    expect(code).toContain(DOC);
+    expect(code).toContain(PARSER);
   });
 });

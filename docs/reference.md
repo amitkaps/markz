@@ -137,7 +137,7 @@ The rules in a doc, in order, as `{ id, label, text, group, url, links }`. A rul
 
 ### `markz: Rules`
 
-markz's rules, from Usage, and its codes, each `{ code, level, message, instead, url }`, with the level `warning`. A rule serves each code it links to.
+markz's rules, from Usage, and its codes, each `{ code, level, message, instead, url }`, with the level `warning`. A rule serves each code it links to. They're read from Usage when first asked for, not when the module loads, so a tool that only prints findings never parses them, and its bundle leaves them out.
 
 ### `readCommands(tool, source, url, within?): Commands`
 
@@ -161,7 +161,7 @@ Markdown with styles in place of its marks, wrapped to `columns` with a hanging 
 
 ### `commands: Commands`
 
-markz's own commands, from Usage.
+markz's own commands, from Usage, read when first asked for.
 
 ### `compose(...sets): Rules[]`
 
