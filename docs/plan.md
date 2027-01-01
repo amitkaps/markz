@@ -1,10 +1,10 @@
 # Plan
 
-markz parses its dialect to a flat tree and renders it to HTML, with a warning for every input that doesn't do what it looks like. 0.10.0 is on npm as `@amitkaps/markz`, and its docs are at [markz.amitkaps.com](https://markz.amitkaps.com). What each release changed is in its [notes on GitHub](https://github.com/amitkaps/markz/releases). This plan says what's next, in order, and what works now.
+markz parses its dialect to a flat tree and renders it to HTML, with a warning for every input that doesn't do what it looks like. 0.11.0 is on npm as `@amitkaps/markz`, and its docs are at [markz.amitkaps.com](https://markz.amitkaps.com). What each release changed is in its [notes on GitHub](https://github.com/amitkaps/markz/releases). This plan says what's next, in order, and what works now.
 
 ## Next, in order
 
-- [ ] **Rules read only when asked for, in each tool.** `@amitkaps/markz/rules` no longer parses markz's usage doc as it loads. craftz, prose and pagez each bundle markz, so each takes the next release, prose and pagez before craftz's bump takes them. `finding` also takes an `undefined` part now, so each can drop the spreads that left one out.
+- [ ] **Rules read only when asked for, in each tool.** `@amitkaps/markz/rules` no longer parses markz's usage doc as it loads. craftz, prose and pagez each bundle markz, so each takes 0.11.0, prose and pagez before craftz's bump takes them. `finding` also takes an `undefined` part now, so each can drop the spreads that left one out.
 
 ## Where it is
 
