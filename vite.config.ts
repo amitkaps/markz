@@ -105,6 +105,15 @@ export default defineConfig({
       "typescript/no-unsafe-call": "error",
       "typescript/no-unnecessary-type-parameters": "error",
     },
+    // A cast in what ships claims a type nobody checked. One that stays says why on its line, since
+    // a check would run for every node. The tests' casts are still to do.
+    overrides: [
+      {
+        files: ["src/**/*.ts"],
+        excludeFiles: ["src/**/*.test.ts"],
+        rules: { "typescript/no-unsafe-type-assertion": "error" },
+      },
+    ],
   },
 
   // Vitest — `vp test`. The linear-time tests measure time, so they run last, on their own:

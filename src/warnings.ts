@@ -116,6 +116,7 @@ export interface WarningText {
  * drops it.
  */
 export const WARNINGS: Readonly<Record<WarningCode, WarningText>> = /* @__PURE__ */ Object.freeze(
+  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- the entries are `PAIRS`' own, so every code is there
   Object.fromEntries(
     Object.entries(PAIRS).map(([code, [message, instead]]) => [
       code,

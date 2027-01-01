@@ -49,6 +49,7 @@ export const T = {
 /** A node type's name, like `"heading"`. */
 export type NodeType = keyof typeof T;
 
+// oxlint-disable-next-line typescript/no-unsafe-type-assertion -- `T` is a literal, so its keys are the names
 const NAMES = Object.keys(T) as NodeType[];
 
 /** A node is its index. `NONE` stands for a missing parent, child or sibling. */
@@ -216,6 +217,7 @@ export class Document {
     if (this.#store.type[node] !== T[type]) {
       throw new TypeError(`node ${node} is a ${this.type(node)}, not a ${type}`);
     }
+    // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- the type is checked above, and the builder wrote this type's data
     return this.#store.data[node] as NodeData[K];
   }
 
@@ -392,12 +394,14 @@ export class Builder {
   }
 
   #grow(): void {
-    const grow = <A extends Uint8Array | Int32Array>(a: A): A => {
-      const b = new (a.constructor as new (n: number) => A)(a.length * 2);
+    const type = new Uint8Array(this.#type.length * 2);
+    type.set(this.#type);
+    this.#type = type;
+    const grow = (a: Int32Array): Int32Array => {
+      const b = new Int32Array(a.length * 2);
       b.set(a);
       return b;
     };
-    this.#type = grow(this.#type);
     this.#start = grow(this.#start);
     this.#end = grow(this.#end);
     this.#parent = grow(this.#parent);

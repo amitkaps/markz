@@ -129,7 +129,7 @@ function parseScalar(text: string): Parsed<MetadataScalar> {
   if (text[0] === '"') {
     if (!/^"(?:[^"\\]|\\.)*"$/.test(text)) return "a double-quoted value must close at the end";
     try {
-      return { value: JSON.parse(text) as string };
+      return { value: String(JSON.parse(text)) };
     } catch {
       return "not a valid JSON string";
     }

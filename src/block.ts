@@ -14,7 +14,14 @@
  * their lines to the inline pass as source ranges. A paragraph's lines are held until it closes,
  * because the next line can still turn its last line into a table header. Nothing is read twice.
  */
-import { type Attributes, type Builder, type NodeId, type Range, type Align } from "./ast";
+import {
+  type Attributes,
+  type Builder,
+  type NodeData,
+  type NodeId,
+  type Range,
+  type Align,
+} from "./ast";
 import { bareOnly, braceEnd, parseAttributes, parseElement } from "./attributes";
 import { isSpace, NAMED } from "./chars";
 import { element, notElement } from "./elements";
@@ -56,6 +63,14 @@ interface Container {
   tight: boolean;
 }
 
+interface Comment {
+  kind: "comment";
+  start: number;
+  end: number;
+  head: number;
+  closed: boolean;
+}
+
 type Leaf =
   | {
       kind: "paragraph";
@@ -80,7 +95,7 @@ type Leaf =
       verbatim: boolean;
       attributes: Attributes | undefined;
     }
-  | { kind: "comment"; start: number; end: number; head: number; closed: boolean }
+  | Comment
   | { kind: "table"; columns: number; end: number };
 
 /** Block-attribute lines waiting for the block they decorate. */
@@ -394,7 +409,8 @@ class BlockParser {
         src.slice(next, Math.min(next + 8, this.lineEnd)),
       );
       if (heading) {
-        this.heading(next, heading[1]!.length, end);
+        // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- the pattern takes one to six `#`
+        this.heading(next, heading[1]!.length as NodeData["heading"]["depth"], end);
         return false;
       }
     }
@@ -562,7 +578,7 @@ class BlockParser {
    * earlier id is the same (`attribute-id`). No id depends on a later one, so none changes once
    * written.
    */
-  heading(at: number, depth: number, end: number): void {
+  heading(at: number, depth: NodeData["heading"]["depth"], end: number): void {
     const attributes = this.enter(false);
     let from = at + depth;
     while (from < end && isSpace(this.src.charCodeAt(from))) from++;
@@ -579,7 +595,7 @@ class BlockParser {
       this.report("trailing-heading-attributes", brace, to);
     }
     const explicit = attributes?.items.findLast((a) => a.key === "id");
-    const data = { depth: depth as 1 | 2 | 3 | 4 | 5 | 6, id: "", written: !!explicit };
+    const data = { depth, id: "", written: !!explicit };
     const node = this.b.open("heading", at, data);
     // Before the text, so the heading claims its id ahead of any span inside it.
     if (attributes) this.b.setAttributes(node, attributes);
@@ -638,7 +654,7 @@ class BlockParser {
     if (leaf.kind === "comment") {
       const close = this.lineIndex("-->", this.pos);
       if (close >= 0) {
-        this.closeComment(close + 3);
+        this.closeComment(leaf, close + 3);
       } else leaf.end = this.lineEnd;
       return;
     }
@@ -695,8 +711,9 @@ class BlockParser {
     // A comment takes no attributes, so attribute lines above it have no block.
     this.flushPending(this.stack.length);
     const head = this.trimmedEnd();
-    this.leaf = { kind: "comment", start: at, end: this.lineEnd, head, closed: false };
-    if (oneLine) this.closeComment(close + 3);
+    const leaf: Comment = { kind: "comment", start: at, end: this.lineEnd, head, closed: false };
+    this.leaf = leaf;
+    if (oneLine) this.closeComment(leaf, close + 3);
     return true;
   }
 
@@ -706,13 +723,12 @@ class BlockParser {
     return at < 0 ? -1 : from + at;
   }
 
-  closeComment(end: number): void {
+  closeComment(leaf: Comment, end: number): void {
     const rest = this.src.slice(end, this.lineEnd);
     if (rest.trim() !== "") {
       this.report("comment-trailing-text", end, this.trimmedEnd());
       end = this.trimmedEnd();
     }
-    const leaf = this.leaf as { end: number; closed: boolean };
     leaf.end = end;
     leaf.closed = true;
     this.closeLeaf();
