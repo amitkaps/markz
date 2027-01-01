@@ -1130,6 +1130,7 @@ class InlinePass {
         continue;
       }
       flush();
+      // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- each item pairs a type with its data, and a check here would run for every node
       const node = (this.b.open as (type: NodeType, start: number, data?: unknown) => number)(
         item.node,
         item.start,
@@ -1206,7 +1207,9 @@ export function decode(text: string): string {
 function plainText(first: Item | null | undefined, images = true): string {
   let out = "";
   for (let item = first; item; item = item.next) {
+    // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- an image's item holds an image's data once its link closes
     if (item.node === "image") out += images ? (item.data as NodeData["image"]).alt : "";
+    // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- an inline code item is made with its data
     else if (item.node === "inlineCode") out += (item.data as NodeData["inlineCode"]).value;
     else if (item.node === "break") out += "\n";
     else if (item.node) out += plainText(item.first, images);

@@ -34,7 +34,8 @@ function read(file: string): string | undefined {
   try {
     return readFileSync(file === "-" ? 0 : file, "utf8");
   } catch (error) {
-    say(finding({ tool: "markz", level: "error", file, message: (error as Error).message }));
+    const message = error instanceof Error ? error.message : String(error);
+    say(finding({ tool: "markz", level: "error", file, message }));
     process.exitCode = 1;
     return undefined;
   }
