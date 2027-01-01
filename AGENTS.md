@@ -43,39 +43,16 @@ Explanations go in `@prose` comments, and every Markdown file is prose too.
 
 ## Markz
 
-markz is one package. It holds the parser, the AST utilities and `html()`. The dialect is [docs/syntax.md](docs/syntax.md). There are no framework renderers, no parser options and no unified or remark dependencies. The gzip budget is 20 KB ([docs/design.md](docs/design.md#performance-and-size)).
+markz is one package: the parser, the AST utilities and `html()`. It has no framework renderers, parser options, or unified or remark dependencies, and it stays under 20 KB gzipped ([Design](docs/design.md#performance-and-size)).
 
-- The invariant is that unsupported syntax stays literal text and produces a warning. It is never silently reinterpreted as a different supported construct.
-- `docs/syntax.md` explains the language and `docs/grammar.md` states it, with a stable id per construct, as `{#id}` above its heading. `test/harness/grammar.ts` reads it with markz.
-- The docs describe markz as it is, in neutral terms. Inspirations are named once, on the home page (`README.md`). Each construct's origin (CommonMark, GFM, djot, pandoc, GitHub, or markz's own) is the `Origin:` line under its heading in `grammar.md`.
-- micromark is only the oracle for constructs from CommonMark or GFM. Don't let "same as GFM" leak past them.
-- Every example is filed under a construct id or a Not supported row's warning code (`test/harness/examples.ts`). When the oracle disagrees with `syntax.md`, file the example as `differ` under the construct whose rule explains it. Don't bend the parser.
+- Unsupported syntax stays literal text and adds a warning. Never read it as a different construct.
+- `docs/grammar.md` states each construct's rules, and `docs/syntax.md` explains them. Prose cites a rule as ``(grammar: id; `side-rule`)`` and doesn't restate it.
+- micromark is the oracle only for constructs from CommonMark or GFM. Where markz has its own rule, file the example as `differ` in `test/harness/examples.ts`, under the construct whose rule explains it. Don't bend the parser.
 - markz's own examples go in `test/examples/markz/<id>.md`. Each is numbered in its fence with the next unused `markz:N`.
-- `test/harness/cases.ts` holds every construct to its edges, with the grammar as the judge. When it and markz read a case differently, fix whichever is wrong. Or name the side rule that decides it and give that rule a test as narrow as its text. Never widen a settle test to quiet a failure.
-- No comparison with other parsers is published, on the site or in `docs/`. The Quality page shows markz's own conformance, size and speed.
-
-- `docs/` is the lasting record of what the dialect is, how markz is built and what building it taught. Decisions and lessons go there, and a `@prose` comment stays local to its code.
-- A construct's rules live in `docs/grammar.md`. Prose cites them as ``(grammar: id; `side-rule`)``, and doesn't restate them.
+- When `test/harness/cases.ts` and markz read a case differently, fix whichever is wrong. Or name the side rule that decides it, and give that rule a test as narrow as its text. Never widen a settle test to quiet a failure.
+- The docs describe markz as it is, in neutral terms. Name inspirations only in `README.md`, and a construct's origin only on its `Origin:` line in `docs/grammar.md`. Publish no comparison with other parsers.
+- Decisions and lessons go in `docs/`, and a `@prose` comment stays local to its code.
 
 ## Commands
 
-`vp` is a dev dependency. Run it through the `pnpm run` scripts, not a global install.
-
-```sh
-pnpm install
-pnpm check             # format, lint and types
-pnpm test
-pnpm fuzz              # random constructs and robustness, a new seed each run
-pnpm build             # the package, into dist/
-pnpm dev               # the same build, on every change
-pnpm size              # what it costs: gzip against the budget, and memory to hold a tree
-pnpm speed             # did a change move it: this tree against origin/main, or --against <ref>
-pnpm hotspots          # where the time goes; or one tier or construct by name
-pnpm compare           # beside markdown-exit, marked and micromark, for our own insight
-pnpm quality           # the Quality report, from the test harness, beside the site
-pnpm prose             # the site, live as you edit
-pnpm prose build       # the site, into .prose/
-pnpm vendor            # refreshes the vendored test inputs
-```
-
-The site (markz.amitkaps.com) is the repository read by `prose build`, plus the Quality page that `pnpm quality` writes beside it. Neither is part of the package, and the site has no code of its own. CI builds both, and Cloudflare deploys the folder from `main`. Each script is one word, named for the question it answers. Two scripts may run the same file (`hotspots` is `speed.ts --profile`), and a variant of one question is a flag.
+`pnpm check`, `pnpm test` and `pnpm build` are the everyday ones, and [Development](docs/development.md#build-and-test) lists the rest. After a change to the parser, run `pnpm speed`, which times it against `origin/main`. After a change to the parser, `docs/grammar.md` or `test/harness/cases.ts`, run `pnpm fuzz`.
