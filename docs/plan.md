@@ -4,7 +4,7 @@ markz parses its dialect to a flat tree and renders it to HTML, with a warning f
 
 ## Next, in order
 
-- [ ] **Help in colour in each tool.** craftz, prose and pagez print `help` with `write`, and craftz prints `rules` with it too. Each bundles markz, so each takes 0.10.0 and releases, prose and pagez before craftz's bump takes them.
+- [ ] **Rules read only when asked for, in each tool.** `@amitkaps/markz/rules` no longer parses markz's usage doc as it loads. craftz, prose and pagez each bundle markz, so each takes the next release, prose and pagez before craftz's bump takes them. `finding` also takes an `undefined` part now, so each can drop the spreads that left one out.
 
 ## Where it is
 
